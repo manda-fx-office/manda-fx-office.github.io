@@ -394,10 +394,32 @@ body{padding-top:88px}
 <section class="hero">
 <div class="kicker">TRANSITION SYSTEM</div>
 <h1>伝助のインジケーター</h1>
-<p>これまで制作してきたMT4専用の自作インジケーターを一覧で閲覧できるページです。</p>
-<p class="desktop-only-note">＊このインジケーターは、デスクトップPC版・MT4専用です。</p>
+<p id="platform-intro">これまで制作してきたMT4専用の自作インジケーターを一覧で閲覧できるページです。</p>
+<p class="desktop-only-note" id="platform-note">＊このインジケーターは、デスクトップPC版・MT4専用です。</p>
 </section>
 
+<style id="platform-tabs-style">
+.platform-tabs{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:26px 0 0}
+.platform-tab{min-height:56px;border:1px solid #4b535a;border-radius:12px;background:linear-gradient(145deg,#191c1f,#090a0b);color:#e8ebee;font-size:20px;font-weight:700;letter-spacing:2px;cursor:pointer;box-shadow:0 5px 14px #0006;font-family:inherit}
+.platform-tab.is-active{border-color:#ff9f32;color:#ffb25d;background:linear-gradient(145deg,#3a2c17,#171208)}
+#platform-mt4[hidden],#platform-mt5[hidden]{display:none}
+.m5-tile{min-width:0;min-height:62px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:8px 6px;border:1px solid #4b535a;border-radius:12px;background:linear-gradient(145deg,#191c1f,#090a0b);text-align:center;box-shadow:0 5px 14px #0006;text-decoration:none;color:#e8ebee}
+.m5-tile span{color:#ff9f32;font-size:13px;letter-spacing:1px}
+.m5-tile strong{font-size:clamp(12px,2vw,16px);line-height:1.35;overflow-wrap:anywhere}
+.m5-tile:active{background:#252a2f}
+.m5-window{scroll-margin-top:100px;height:min(78vh,900px);min-height:520px;overflow:hidden;border:1px solid #444c52;border-radius:14px;background:rgba(8,9,10,.85)}
+.m5-window[hidden]{display:none}
+.m5-page{height:100%;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#626b72 #111;padding:24px}
+.m5-page h2{font-size:clamp(22px,3vw,30px);margin:0 0 18px;overflow-wrap:anywhere}
+.m5-page .page-intro{color:#bfc5ca;line-height:1.8}
+.m5-page .card{margin:14px 0;padding:20px}
+.m5-page-button{display:inline-flex;align-items:center;justify-content:center;min-width:112px;min-height:44px;padding:10px 16px;border:1px solid #747c83;border-radius:10px;background:linear-gradient(145deg,#3b4146,#17191b);color:#f4f5f6;font-weight:700;text-decoration:none;text-align:center}
+</style>
+<div class="platform-tabs" role="tablist" aria-label="MT4とMT5の切り替え">
+<button class="platform-tab is-active" id="tab-mt4" type="button">MT4</button>
+<button class="platform-tab" id="tab-mt5" type="button">MT5</button>
+</div>
+<div id="platform-mt4">
 <section class="indicator-categories" aria-label="インジケーター分類">
   <a class="category-tile" href="#indicator-page-1"><span>①</span><strong>ACCESSORY</strong></a>
   <a class="category-tile" href="#indicator-page-2"><span>②</span><strong>BB / MA</strong></a>
@@ -686,6 +708,185 @@ body{padding-top:88px}
     <nav class="indicator-page-nav" aria-label="説明ページ移動"><a class="indicator-page-button prev" href="#indicator-page-5">‹　前へ</a></nav>
   </section>
 </section>
+</div>
+<div id="platform-mt5" hidden>
+<section class="indicator-categories" aria-label="MT5 インジケーター分類">
+  <a class="m5-tile" href="#m5-page-1"><span>①</span><strong>ACCESSORY</strong></a>
+  <a class="m5-tile" href="#m5-page-2"><span>②</span><strong>BB / MA</strong></a>
+  <a class="m5-tile" href="#m5-page-3"><span>③</span><strong>MACD</strong></a>
+  <a class="m5-tile" href="#m5-page-4"><span>④</span><strong>通貨強弱</strong></a>
+  <a class="m5-tile" href="#m5-page-5"><span>⑤</span><strong>SMC</strong></a>
+  <a class="m5-tile" href="#m5-page-6"><span>⑥</span><strong>TRADE SYSTEM</strong></a>
+</section>
+<section class="m5-window" id="m5-window-1" aria-label="MT5 分類1のインジケーター一覧">
+  <section class="m5-page" id="m5-page-1">
+    <div class="page-label">① / ACCESSORY</div>
+    <h2>ACCESSORY インジケーター一覧</h2>
+    <p class="page-intro">MT5版のACCESSORYインジケーター一覧です。</p>
+    <article class="card">
+      <div class="tag">MT5 / ACCESSORY</div>
+      <h3>Transition_Spread</h3>
+      <p>現在のスプレッドを「SP ○.○ pips」の形で、チャートに表示します。</p>
+    </article>
+    <article class="card">
+      <div class="tag">MT5 / ACCESSORY</div>
+      <h3>Transition_Information</h3>
+      <p>通貨ペア名と時間足を、チャートに表示します。</p>
+    </article>
+    <article class="card">
+      <div class="tag">MT5 / ACCESSORY</div>
+      <h3>Transition_Information_Spread</h3>
+      <p>通貨ペア名・時間足・スプレッドをまとめて表示する合体版です。</p>
+    </article>
+    <article class="card">
+      <div class="tag">MT5 / ACCESSORY</div>
+      <h3>Transition_Buy_VS_Sell</h3>
+      <p>買いと売りの勢いの差を、2本のラインで表示します。</p>
+    </article>
+    <article class="card">
+      <div class="tag">MT5 / ACCESSORY</div>
+      <h3>Transition_VolatilityBar_4_Pips</h3>
+      <p>値動きの大きさ（ボラティリティ）を、バーの色と長さで表示します。</p>
+    </article>
+    <article class="card">
+      <div class="tag">MT5 / ACCESSORY</div>
+      <h3>Transition_SUB_Window_Control_Basic300</h3>
+      <p>サブウィンドウの表示をコントロールする、補助インジケーターです。</p>
+    </article>
+    <article class="card">
+      <div class="tag">MT5 / ACCESSORY</div>
+      <h3>Transition_Layout_Mania_10Chart</h3>
+      <p>最大10チャートのレイアウトを、ボタン操作で一括変更します。</p>
+    </article>
+    <article class="card">
+      <div class="tag">MT5 / ACCESSORY</div>
+      <h3>Transition_MoneyManagement</h3>
+      <p>資金管理の計算結果を表示します。</p>
+    </article>
+    <article class="card">
+      <div class="tag">MT5 / ACCESSORY</div>
+      <h3>Transition Money Management SP</h3>
+      <p>資金管理表示のSP版です。</p>
+    </article>
+    <article class="card">
+      <div class="tag">MT5 / ACCESSORY</div>
+      <h3>Transition_OHLC_Main_SP</h3>
+      <p>OHLC（四本値）分析の本体表示です。</p>
+    </article>
+    <article class="card">
+      <div class="tag">MT5 / ACCESSORY</div>
+      <h3>Transition_OHLC_Buttons.SP</h3>
+      <p>OHLC表示をボタンで切り替える操作版です。</p>
+    </article>
+    <nav class="indicator-page-nav" aria-label="説明ページ移動"><span></span><a class="m5-page-button next" href="#m5-page-2">次へ　›</a></nav>
+  </section>
+</section>
+<section class="m5-window" id="m5-window-2" aria-label="MT5 分類2のインジケーター一覧" hidden>
+  <section class="m5-page" id="m5-page-2">
+    <div class="page-label">② / BB / MA</div>
+    <h2>BB / MA</h2>
+    <p class="page-intro">MT5版のBB／MAインジケーター一覧です。</p>
+    <article class="card">
+      <div class="tag">MT5 / BB / MA</div>
+      <h3>Transition_BB4_MA5_BIG_Sp</h3>
+      <p>複数のボリンジャーバンドと5本のMAをまとめて表示する、TRANSITION SYSTEMの中心的なインジケーターのMT5版です。</p>
+      <ul>
+        <li>BB30 / BB90 / BB360 / BB1440</li>
+        <li>5本のMA</li>
+        <li>MAの上昇・下降・バンドウォーク表示</li>
+      </ul>
+    </article>
+    <article class="card">
+      <div class="tag">MT5 / BB / MA</div>
+      <h3>Transition_BB4_MA5_BIG_Buttons</h3>
+      <p>BB4_MA5_BIGの表示を、ボタンで切り替える操作版です。</p>
+    </article>
+    <article class="card">
+      <div class="tag">MT5 / BB / MA</div>
+      <h3>Transition_BB1_MA1_MINI</h3>
+      <p>ボリンジャーバンド1本とMA1本だけを表示する、軽量なミニ版です。</p>
+    </article>
+    <nav class="indicator-page-nav" aria-label="説明ページ移動"><a class="m5-page-button prev" href="#m5-page-1">‹　前へ</a><a class="m5-page-button next" href="#m5-page-3">次へ　›</a></nav>
+  </section>
+</section>
+<section class="m5-window" id="m5-window-3" aria-label="MT5 分類3のインジケーター一覧" hidden>
+  <section class="m5-page" id="m5-page-3">
+    <div class="page-label">③ / MACD</div>
+    <h2>MACD</h2>
+    <p class="page-intro">MT5版のMACDインジケーター一覧です。</p>
+    <article class="card">
+      <div class="tag">MT5 / MACD</div>
+      <h3>Transition_3MACD_Sp</h3>
+      <p>短期・中期・長期の3つのMACDをヒストグラムで表示し、クロスで背景色が変わります。</p>
+    </article>
+    <article class="card">
+      <div class="tag">MT5 / MACD</div>
+      <h3>Transition_3MACD_Mania</h3>
+      <p>3つのMACDヒストグラムを表示する、Mania版です。</p>
+    </article>
+    <nav class="indicator-page-nav" aria-label="説明ページ移動"><a class="m5-page-button prev" href="#m5-page-2">‹　前へ</a><a class="m5-page-button next" href="#m5-page-4">次へ　›</a></nav>
+  </section>
+</section>
+<section class="m5-window" id="m5-window-4" aria-label="MT5 分類4のインジケーター一覧" hidden>
+  <section class="m5-page" id="m5-page-4">
+    <div class="page-label">④ / 通貨強弱</div>
+    <h2>通貨強弱</h2>
+    <p class="page-intro">MT5版の通貨強弱インジケーター一覧です。</p>
+    <article class="card">
+      <div class="tag">MT5 / 通貨強弱</div>
+      <h3>Transition_8CurrencyStrength_MA6_MA30_Sync</h3>
+      <p>8通貨の強弱をMA6とMA30から計算して表示する、同期版です。</p>
+    </article>
+    <article class="card">
+      <div class="tag">MT5 / 通貨強弱</div>
+      <h3>Transition_8CurrencyStrength_MA6_MA30_Sync_Display</h3>
+      <p>8通貨強弱の表示専用版です。</p>
+    </article>
+    <article class="card">
+      <div class="tag">MT5 / 通貨強弱</div>
+      <h3>Transition_CrossYenCurrencyStrength_MA6_MA30</h3>
+      <p>クロス円を中心にした通貨強弱表示です。</p>
+    </article>
+    <article class="card">
+      <div class="tag">MT5 / 通貨強弱</div>
+      <h3>Transition_NormalCurrencyStrength_MA6_MA30</h3>
+      <p>通貨強弱の通常版です。</p>
+    </article>
+    <article class="card">
+      <div class="tag">MT5 / 通貨強弱</div>
+      <h3>Transition_NormalCurrencyStrength_MA6_MA30_Sync_SAVE</h3>
+      <p>通貨強弱の同期・保存版です。</p>
+    </article>
+    <nav class="indicator-page-nav" aria-label="説明ページ移動"><a class="m5-page-button prev" href="#m5-page-3">‹　前へ</a><a class="m5-page-button next" href="#m5-page-5">次へ　›</a></nav>
+  </section>
+</section>
+<section class="m5-window" id="m5-window-5" aria-label="MT5 分類5のインジケーター一覧" hidden>
+  <section class="m5-page" id="m5-page-5">
+    <div class="page-label">⑤ / SMC</div>
+    <h2>SMC</h2>
+    <p class="page-intro">MT5版のSMCインジケーター一覧です。</p>
+    <article class="card planned-card">
+      <div class="tag">MT5 / SMC</div>
+      <h3>追加予定</h3>
+      <p>MT5版のSMCインジケーターは準備中です。</p>
+    </article>
+    <nav class="indicator-page-nav" aria-label="説明ページ移動"><a class="m5-page-button prev" href="#m5-page-4">‹　前へ</a><a class="m5-page-button next" href="#m5-page-6">次へ　›</a></nav>
+  </section>
+</section>
+<section class="m5-window" id="m5-window-6" aria-label="MT5 分類6のインジケーター一覧" hidden>
+  <section class="m5-page" id="m5-page-6">
+    <div class="page-label">⑥ / TRADE SYSTEM</div>
+    <h2>TRADE SYSTEM</h2>
+    <p class="page-intro">MT5版のTRADE SYSTEMです。</p>
+    <article class="card">
+      <div class="tag">MT5 / TRADE SYSTEM</div>
+      <h3>Transition_TradeSystem_Sp1</h3>
+      <p>BB4_MA5_BIG_Spと3MACD_Sp、OHLCの情報を読み取り、統合パネルに表示するシステム本体のMT5版です。</p>
+    </article>
+    <nav class="indicator-page-nav" aria-label="説明ページ移動"><a class="m5-page-button prev" href="#m5-page-5">‹　前へ</a><span></span></nav>
+  </section>
+</section>
+</div>
 </main>
 
 
@@ -741,5 +942,42 @@ body{padding-top:88px}
 })();
 </script>
 
+<script id="platform-tabs-script">
+(function(){
+  var b4=document.getElementById('platform-mt4'),b5=document.getElementById('platform-mt5');
+  var t4=document.getElementById('tab-mt4'),t5=document.getElementById('tab-mt5');
+  var intro=document.getElementById('platform-intro'),note=document.getElementById('platform-note');
+  if(!b4||!b5||!t4||!t5)return;
+  function setPlatform(mt5){
+    b4.hidden=mt5;b5.hidden=!mt5;
+    t4.classList.toggle('is-active',!mt5);
+    t5.classList.toggle('is-active',mt5);
+    if(intro)intro.textContent=mt5?'これまで制作してきたMT5専用の自作インジケーターを一覧で閲覧できるページです。':'これまで制作してきたMT4専用の自作インジケーターを一覧で閲覧できるページです。';
+    if(note)note.textContent=mt5?'＊このインジケーターは、デスクトップPC版・MT5専用です。':'＊このインジケーターは、デスクトップPC版・MT4専用です。';
+  }
+  t4.addEventListener('click',function(){setPlatform(false);});
+  t5.addEventListener('click',function(){setPlatform(true);});
+  var wins=Array.prototype.slice.call(document.querySelectorAll('.m5-window'));
+  function showM5(id){
+    var m=/^m5-page-([1-6])$/.exec(id||'');
+    if(!m)return false;
+    var w=document.getElementById('m5-window-'+m[1]),pg=document.getElementById(id);
+    if(!w||!pg)return false;
+    wins.forEach(function(x){x.hidden=x!==w;});
+    pg.scrollTop=0;
+    requestAnimationFrame(function(){pg.scrollTop=0;w.scrollIntoView({behavior:'smooth',block:'start'});});
+    return true;
+  }
+  document.querySelectorAll('.m5-tile,.m5-page-button').forEach(function(link){
+    link.addEventListener('click',function(e){
+      var href=link.getAttribute('href')||'';
+      if(href.charAt(0)!=='#')return;
+      if(showM5(href.slice(1)))e.preventDefault();
+    });
+  });
+  var h=(location.hash||'').slice(1);
+  if(/^m5-page-/.test(h)){setPlatform(true);showM5(h);}
+})();
+</script>
 </body>
 </html>
