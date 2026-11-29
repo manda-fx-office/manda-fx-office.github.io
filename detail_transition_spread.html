@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Transition_Spread | TRANSITION SYSTEM</title>
+<script src="/PC_全サブページ_タスクバー表示共通V1.js?v=2200"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(circle at 50% 0%,#181b1e 0,#070707 42%,#000 100%);color:#eee;font-family:Arial,"Noto Sans JP",sans-serif}
+.wrap{max-width:1000px;margin:0 auto;padding:0 22px 50px}
+.back-link{display:inline-block;margin:6px 0 4px;color:#ffb25d;text-decoration:none;font-weight:700}
+.card{background:linear-gradient(145deg,#171a1d,#090a0b);border:1px solid #34383c;border-radius:10px;padding:28px;box-shadow:0 10px 30px #0008;margin:18px 0}
+.tag{color:#ffb25d;font-size:11px;letter-spacing:2px}
+h1{font-size:clamp(24px,4vw,34px);letter-spacing:1px;margin:8px 0 6px;overflow-wrap:anywhere}
+.sub{color:#9aa0a5;margin:0 0 18px;line-height:1.8}
+.shot{display:block;width:100%;height:auto;border-radius:8px;border:1px solid #2c3034}
+.shot-note{color:#9aa0a5;font-size:12px;margin-top:8px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.cols h2{font-size:19px;letter-spacing:2px;margin:0 0 14px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{border:1px solid #34383c;padding:9px 10px;text-align:left;vertical-align:top;line-height:1.6}
+th{background:#121417;color:#ffb25d;white-space:nowrap}
+td{color:#c1c6ca}
+td.val{color:#eee;white-space:nowrap}
+.presen p{color:#c1c6ca;line-height:1.9;margin:0 0 14px}
+.buy-area{text-align:center}
+.buy-note{color:#c1c6ca;line-height:1.8;margin:0 0 16px}
+.buy-btn{display:block;width:100%;padding:16px;text-align:center;border:1px solid #5a5148;border-radius:9px;background:linear-gradient(#3a352f,#23201c);font-weight:700;font-size:18px;color:#a89f93}
+.buy-sub{color:#9aa0a5;font-size:13px;margin-top:10px}
+.footer{text-align:center;color:#8a9096;padding:26px 10px 40px;font-size:13px;letter-spacing:1px;line-height:1.9}
+@media (max-width:720px){
+  .card{padding:20px}
+  .cols{grid-template-columns:1fr}
+  .wrap{padding:0 14px 40px}
+}
+</style>
+</head>
+<body>
+<main class="wrap">
+<a class="back-link" href="/11_27_伝助SYSTEM_タブ統合保存版V1.html#densuke">‹ 伝助のインジケーター一覧に戻る</a>
+
+<section class="card">
+  <div class="tag">ACCESSORY / MT4・MT5対応</div>
+  <h1>Transition_Spread</h1>
+  <p class="sub">現在のスプレッドを、チャート上に大きく表示するインジケーターです。</p>
+  <img class="shot" src="/images/indicators/transition_spread.jpg" alt="Transition_SpreadをMT5チャートに表示した例（右下に SP 0.6 pips）">
+  <p class="shot-note">表示例：MT5チャートの右下に「SP 0.6 pips」と表示されています。中央はパラメーター設定画面です。</p>
+</section>
+
+<section class="card">
+  <div class="cols">
+    <div>
+      <h2>パラメーター</h2>
+      <table>
+        <tr><th>Position</th><td class="val">右下</td><td>表示位置（左上・右上・左下・右下）</td></tr>
+        <tr><th>X</th><td class="val">160</td><td>表示位置の横方向の微調整</td></tr>
+        <tr><th>Y</th><td class="val">40</td><td>表示位置の縦方向の微調整</td></tr>
+        <tr><th>FontSize</th><td class="val">20</td><td>文字の大きさ</td></tr>
+        <tr><th>TextColor</th><td class="val">白</td><td>文字の色</td></tr>
+        <tr><th>FontName</th><td class="val">Arial</td><td>フォントの種類</td></tr>
+      </table>
+    </div>
+    <div class="presen">
+      <h2>プレゼン</h2>
+      <p>スプレッドは、そのまま取引コストです。チャートを開いた瞬間に今のコストが目に入るので、スプレッドが広がっている時間帯のエントリーを避ける判断がしやすくなります。</p>
+      <p>表示は「SP ○.○ pips」のシンプルな形で、チャートの邪魔をしません。表示位置・文字の大きさ・色・フォントは、パラメーターで自由に変更できます。</p>
+      <p>MT4版とMT5版の両方があります。お使いのプラットフォームに合わせてご利用ください。</p>
+    </div>
+  </div>
+</section>
+
+<section class="card buy-area">
+  <p class="buy-note">このインジケーターは、ゴゴジャン（GogoJungle）で販売予定です。</p>
+  <div class="buy-btn">販売準備中</div>
+  <p class="buy-sub">出品後に、ここからゴゴジャンの購入ページへ進めるようになります。</p>
+</section>
+</main>
+<footer class="footer">TRANSITION SYSTEM<br>by Manda FX Office</footer>
+<script>
+(function(){
+  function adj(){
+    var b=document.getElementById('ts-unified-taskbar');
+    var w=document.querySelector('.wrap');
+    if(b&&w){w.style.paddingTop=(b.offsetHeight+14)+'px';}
+  }
+  window.addEventListener('load',function(){adj();setTimeout(adj,400);setTimeout(adj,1200);});
+  window.addEventListener('resize',adj);
+})();
+</script>
+</body>
+</html>
