@@ -3,6 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#000000">
+<link rel="manifest" href="/manifest.json">
+<link rel="apple-touch-icon" href="/icon-192.png">
 <title>TRANSITION SYSTEM | Manda FX Office</title>
 <meta name="description" content="TRANSITION SYSTEMは、FXへの興味・学習・知識の整理・交流・育成を目的としたコミュニティサイトです。">
 <link rel="stylesheet" href="style.css?v=215">
@@ -142,6 +145,9 @@
   frame.addEventListener('load',apply);
   if(frame.contentDocument&&frame.contentDocument.readyState==='complete')apply();
 })();
+</script>
+<script>
+if('serviceWorker' in navigator){navigator.serviceWorker.register('/sw.js').catch(function(){})}
 </script>
 </body>
 </html>
