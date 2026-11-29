@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#000000">
 <link rel="manifest" href="/manifest.json">
+<script>try{if(window.innerWidth>=721&&localStorage.getItem("ts_wallpaper")!=="off"){document.documentElement.classList.add("wall-on")}}catch(e){}</script>
 <link rel="apple-touch-icon" href="/icon-192.png">
 <title>TRANSITION SYSTEM | Manda FX Office</title>
 <meta name="description" content="TRANSITION SYSTEMは、FXへの興味・学習・知識の整理・交流・育成を目的としたコミュニティサイトです。">
@@ -26,7 +27,9 @@
 
   <!-- TOPのみ：少し大きめのロゴ -->
   <section class="hero">
-    <img src="images/logo.png" alt="TRANSITION SYSTEM by Manda FX Office">
+    <img id="hero-logo-plain" src="images/logo.png" alt="TRANSITION SYSTEM by Manda FX Office">
+    <img id="hero-logo-wall" src="images/logo_wallpaper.jpg" alt="TRANSITION SYSTEM by Manda FX Office">
+    <div class="wallpaper-toggle-row"><button id="wallpaper-toggle" type="button">壁紙を消す</button></div>
     <h1 class="sr-only">TRANSITION SYSTEM by Manda FX Office</h1>
   </section>
 
@@ -148,6 +151,9 @@
 </script>
 <script>
 if('serviceWorker' in navigator){navigator.serviceWorker.register('/sw.js').catch(function(){})}
+</script>
+<script>
+(function(){var b=document.getElementById('wallpaper-toggle');if(!b)return;function label(){b.textContent=document.documentElement.classList.contains('wall-on')?'壁紙を消す':'壁紙を出す'}label();b.addEventListener('click',function(){var on=document.documentElement.classList.toggle('wall-on');try{localStorage.setItem('ts_wallpaper',on?'on':'off')}catch(e){}label()})})();
 </script>
 </body>
 </html>
