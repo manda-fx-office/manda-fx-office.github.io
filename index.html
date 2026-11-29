@@ -12,10 +12,10 @@
 </head>
 <body>
 
-<!-- 固定タスクバー：TOPページではロゴは表示のみ（リンクなし） -->
+<!-- 固定タスクバー：TOPページのロゴは、スマホ・タブレットでは更新ボタン（PCでは表示のみ） -->
 <header class="taskbar">
   <div class="taskbar-inner">
-    <span class="taskbar-logo">
+    <span class="taskbar-logo" id="taskbar-logo" role="button" aria-label="ページを更新" title="ページを更新">
       <img src="images/logo.png" alt="TRANSITION SYSTEM by Manda FX Office">
     </span>
     <button class="bgm-button" id="bgmButton" type="button">♪ BGM START</button>
@@ -148,6 +148,9 @@
 </script>
 <script>
 if('serviceWorker' in navigator){navigator.serviceWorker.register('/sw.js').catch(function(){})}
+</script>
+<script>
+(function(){var l=document.getElementById('taskbar-logo');if(!l)return;l.addEventListener('click',function(){if(window.matchMedia('(max-width: 1024px)').matches){location.reload()}})})();
 </script>
 </body>
 </html>
