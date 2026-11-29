@@ -63,18 +63,31 @@
   <!-- COMMUNITYボタン（Information checkと同じサイズ） -->
   <a class="info-button community-button" href="/11_23_%E3%83%95%E3%82%A1%E3%82%A4%E3%83%ABBK_COMMUNITY_%E6%AD%A3%E5%B8%B8%E8%A1%A8%E7%A4%BA%E3%81%93%E3%81%93%E3%81%AB%E6%88%BB%E3%82%8B%E4%BF%9D%E5%AD%98%E7%89%88V1.html">COMMUNITY</a>
 
-  <!-- Information check -->
+  <!-- Information check（1枠をタブで共有：相場チェック／通貨強弱） -->
   <button class="info-button" id="infoButton" type="button">Information check</button>
   <section class="panel info-window" aria-label="Information">
     <div class="info-card" id="infoCard">
-      <h3 id="infoTitle">Information</h3>
-      <p class="info-updated" id="infoUpdated"></p>
-      <div class="info-body" id="infoBody">読み込み中…</div>
-      <div class="strength-block">
-        <h4>通貨強弱（本日・1時間ごと）</h4>
-        <canvas id="strengthChart" height="220"></canvas>
-        <div class="strength-latest" id="strengthLatest"></div>
-        <p class="strength-note">※無料の公開レートから計算した参考値です。証券会社の画面とは数値が異なる場合があります。</p>
+      <div class="info-tabs">
+        <button class="info-tab is-active" id="tabMarket" type="button">相場チェック</button>
+        <button class="info-tab" id="tabStrength" type="button">通貨強弱</button>
+      </div>
+      <div class="info-view" id="viewMarket">
+        <div class="info-datenav">
+          <button class="info-date-btn" id="infoPrev" type="button">‹ 前の日</button>
+          <span class="info-date-label" id="infoDateLabel"></span>
+          <button class="info-date-btn" id="infoNext" type="button">次の日 ›</button>
+        </div>
+        <h3 id="infoTitle">Information</h3>
+        <p class="info-updated" id="infoUpdated"></p>
+        <div class="info-body" id="infoBody">読み込み中…</div>
+      </div>
+      <div class="info-view" id="viewStrength" hidden>
+        <div class="strength-block">
+          <h4>通貨強弱（本日・1時間ごと）</h4>
+          <canvas id="strengthChart" height="220"></canvas>
+          <div class="strength-latest" id="strengthLatest"></div>
+          <p class="strength-note">※無料の公開レートから計算した参考値です。証券会社の画面とは数値が異なる場合があります。</p>
+        </div>
       </div>
     </div>
   </section>
