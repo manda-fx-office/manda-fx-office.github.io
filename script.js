@@ -156,7 +156,7 @@ canvas.width = W * dpr;
 canvas.height = H * dpr;
 const ctx = canvas.getContext("2d");
 ctx.scale(dpr, dpr);
-const padL = 34, padR = 8, padT = 10, padB = 22;
+const padL = 34, padR = 8, padT = 10, padB = 40;
 const iw = W - padL - padR, ih = H - padT - padB;
 let maxAbs = 0.1;
 points.forEach((p) => STRENGTH_ORDER.forEach((c) => { maxAbs = Math.max(maxAbs, Math.abs(p.scores[c] || 0)); }));
@@ -171,6 +171,42 @@ ctx.fillText("-" + maxAbs.toFixed(2), 2, y(-maxAbs) + 3);
 ctx.fillText(points[0].time, padL, H - 6);
 const lastLabel = points[points.length - 1].time;
 ctx.fillText(lastLabel, W - padR - ctx.measureText(lastLabel).width, H - 6);
+// 市場開始の縦線（東京9:00／ロンドン夏16:00・冬17:00／NY夏22:30・冬23:30、日本時間）
+const dateParts = (d.date || "").split("-").map(Number);
+const baseDate = (dateParts.length === 3 && dateParts[0]) ? new Date(dateParts[0], dateParts[1] - 1, dateParts[2]) : new Date();
+function lastSunday(year, monthIdx) { const dt = new Date(year, monthIdx + 1, 0); return dt.getDate() - dt.getDay(); }
+function nthSunday(year, monthIdx, n) { const dt = new Date(year, monthIdx, 1); return 1 + ((7 - dt.getDay()) % 7) + (n - 1) * 7; }
+const yr = baseDate.getFullYear();
+const bst = baseDate >= new Date(yr, 2, lastSunday(yr, 2)) && baseDate < new Date(yr, 9, lastSunday(yr, 9));
+const edt = baseDate >= new Date(yr, 2, nthSunday(yr, 2, 2)) && baseDate < new Date(yr, 10, nthSunday(yr, 10, 1));
+const sessions = [{ name: "東京", min: 540 }, { name: "ロンドン", min: bst ? 960 : 1020 }, { name: "NY", min: edt ? 1350 : 1410 }];
+const mins = points.map((p) => { const q = p.time.split(":").map(Number); return q[0] * 60 + q[1]; });
+function xForMin(m) {
+if (points.length < 2 || m < mins[0] || m > mins[mins.length - 1]) return null;
+for (let i = 0; i < mins.length - 1; i++) {
+if (m >= mins[i] && m <= mins[i + 1]) {
+const span = mins[i + 1] - mins[i];
+const ratio = span === 0 ? 0 : (m - mins[i]) / span;
+return x(i) + ratio * (x(i + 1) - x(i));
+}
+}
+return null;
+}
+ctx.save();
+ctx.strokeStyle = "rgba(255,255,255,0.38)";
+ctx.fillStyle = "rgba(255,255,255,0.8)";
+ctx.font = "10px sans-serif";
+ctx.setLineDash([4, 4]);
+sessions.forEach((ss) => {
+const sx = xForMin(ss.min);
+if (sx === null) return;
+ctx.beginPath(); ctx.moveTo(sx, padT); ctx.lineTo(sx, padT + ih); ctx.stroke();
+const tw = ctx.measureText(ss.name).width;
+let tx = sx - tw / 2;
+tx = Math.max(padL, Math.min(tx, W - padR - tw));
+ctx.fillText(ss.name, tx, H - 20);
+});
+ctx.restore();
 STRENGTH_ORDER.forEach((c) => {
 ctx.strokeStyle = STRENGTH_COLORS[c];
 ctx.lineWidth = 1.6;
