@@ -51,28 +51,83 @@ postNext.addEventListener("click", () => { if (idx < postCards.length - 1) { idx
 render();
 }
 
-// Information check：データファイル info.json を読み込んで窓に表示する
-// info.json を差し替えると、窓の表示が同期される
+// Information check：窓は1枠を共有し、タブで「相場チェック／通貨強弱」を切り替える
+// 相場チェックは info.json の日付別アーカイブ（days）から表示する。旧形式（単一）にも互換対応
 const infoButton = document.getElementById("infoButton");
 const infoTitle = document.getElementById("infoTitle");
 const infoUpdated = document.getElementById("infoUpdated");
 const infoBody = document.getElementById("infoBody");
+const infoDateLabel = document.getElementById("infoDateLabel");
+const infoPrev = document.getElementById("infoPrev");
+const infoNext = document.getElementById("infoNext");
+const tabMarket = document.getElementById("tabMarket");
+const tabStrength = document.getElementById("tabStrength");
+const viewMarket = document.getElementById("viewMarket");
+const viewStrength = document.getElementById("viewStrength");
+let infoDays = [];
+let infoIdx = -1;
+const INFO_WEEKDAYS = ["日", "月", "火", "水", "木", "金", "土"];
+function formatInfoDate(ds) {
+const p = ds.split("-").map(Number);
+if (p.length !== 3 || isNaN(p[0])) return ds;
+const w = INFO_WEEKDAYS[new Date(p[0], p[1] - 1, p[2]).getDay()];
+return p[0] + "年" + p[1] + "月" + p[2] + "日（" + w + "）";
+}
+function renderInfoDay() {
+if (!infoBody) return;
+if (infoIdx < 0 || !infoDays.length) {
+if (infoTitle) infoTitle.textContent = "Information";
+if (infoUpdated) infoUpdated.textContent = "";
+infoBody.textContent = "現在、新しいお知らせはありません。";
+if (infoDateLabel) infoDateLabel.textContent = "";
+if (infoPrev) infoPrev.disabled = true;
+if (infoNext) infoNext.disabled = true;
+return;
+}
+const d = infoDays[infoIdx];
+if (infoTitle) infoTitle.textContent = d.title || "Information";
+if (infoUpdated) infoUpdated.textContent = d.updated ? "更新：" + d.updated : "";
+infoBody.textContent = d.body || "";
+if (infoDateLabel) infoDateLabel.textContent = formatInfoDate(d.date);
+if (infoPrev) infoPrev.disabled = infoIdx <= 0;
+if (infoNext) infoNext.disabled = infoIdx >= infoDays.length - 1;
+const card = document.getElementById("infoCard");
+if (card) card.scrollTop = 0;
+}
 function loadInfo() {
 if (!infoBody) return;
 fetch("info.json?t=" + Date.now())
 .then((r) => { if (!r.ok) throw new Error("info"); return r.json(); })
 .then((d) => {
-if (infoTitle) infoTitle.textContent = d.title || "Information";
-if (infoUpdated) infoUpdated.textContent = d.updated ? "更新：" + d.updated : "";
-infoBody.textContent = d.body || "";
-})
-.catch(() => {
-if (infoTitle) infoTitle.textContent = "Information";
-infoBody.textContent = "現在、新しいお知らせはありません。";
-});
+let days = [];
+if (d && d.days) {
+days = Object.keys(d.days).sort().map((k) => ({ date: k, title: d.days[k].title, updated: d.days[k].updated, body: d.days[k].body }));
+} else if (d && (d.title || d.body)) {
+const dt = (d.updated || "").slice(0, 10) || "----";
+days = [{ date: dt, title: d.title, updated: d.updated, body: d.body }];
 }
+infoDays = days;
+infoIdx = infoDays.length - 1;
+renderInfoDay();
+})
+.catch(() => { infoDays = []; infoIdx = -1; renderInfoDay(); });
+}
+if (infoPrev) infoPrev.addEventListener("click", () => { if (infoIdx > 0) { infoIdx--; renderInfoDay(); } });
+if (infoNext) infoNext.addEventListener("click", () => { if (infoIdx < infoDays.length - 1) { infoIdx++; renderInfoDay(); } });
+function showInfoTab(which) {
+const isMarket = which === "market";
+if (viewMarket) viewMarket.hidden = !isMarket;
+if (viewStrength) viewStrength.hidden = isMarket;
+if (tabMarket) tabMarket.classList.toggle("is-active", isMarket);
+if (tabStrength) tabStrength.classList.toggle("is-active", !isMarket);
+const card = document.getElementById("infoCard");
+if (card) card.scrollTop = 0;
+if (!isMarket) loadStrength();
+}
+if (tabMarket) tabMarket.addEventListener("click", () => showInfoTab("market"));
+if (tabStrength) tabStrength.addEventListener("click", () => showInfoTab("strength"));
 if (infoBody) loadInfo();
-if (infoButton) infoButton.addEventListener("click", () => { loadInfo(); loadStrength(); });
+if (infoButton) infoButton.addEventListener("click", () => { loadInfo(); if (viewStrength && !viewStrength.hidden) loadStrength(); });
 
 // 通貨強弱グラフ：strength.json（1時間ごとに自動更新）を読み込んで描く
 const STRENGTH_COLORS = { USD: "#e5e7eb", EUR: "#4da3ff", GBP: "#c084fc", JPY: "#ffd83d", AUD: "#34d399", NZD: "#2dd4bf", CAD: "#fb923c", CHF: "#f87171" };
@@ -126,7 +181,6 @@ ctx.stroke();
 })
 .catch(() => { latestBox.textContent = "通貨強弱データは準備中です。"; });
 }
-loadStrength();
 
 // URLをコピー
 const copyButton = document.getElementById("copyButton");
