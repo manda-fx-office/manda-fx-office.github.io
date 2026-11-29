@@ -307,3 +307,13 @@ a { color: var(--text); }
 @media (max-width: 1024px) {
   .taskbar-logo { cursor: pointer; }
 }
+
+/* ===== Information：タブ切り替え（相場チェック／通貨強弱） ===== */
+.info-tabs { display: flex; gap: 8px; margin-bottom: 14px; }
+.info-tab { flex: 1; padding: 10px 0; border-radius: 10px; border: 1.5px solid var(--panel-border); background: transparent; color: var(--text-sub); font-size: 1rem; cursor: pointer; }
+.info-tab.is-active { background: linear-gradient(180deg, var(--card-top), var(--card-bottom)); color: var(--text); border-color: #6b7280; font-weight: 700; }
+.info-datenav { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
+.info-date-btn { padding: 6px 14px; border-radius: 999px; border: 1px solid var(--panel-border); background: transparent; color: var(--text-sub); font-size: 0.85rem; cursor: pointer; white-space: nowrap; }
+.info-date-btn:disabled { opacity: 0.35; cursor: default; }
+.info-date-label { font-size: 0.95rem; font-weight: 700; }
+#viewStrength .strength-block { margin-top: 0; border-top: none; padding-top: 0; }
