@@ -302,3 +302,8 @@ a { color: var(--text); }
 #strengthChart { width: 100%; height: 220px; display: block; }
 .strength-latest { font-size: 0.9rem; line-height: 1.9; margin-top: 10px; overflow-wrap: anywhere; }
 .strength-note { font-size: 0.8rem; color: var(--text-sub); text-align: left !important; margin-top: 8px; }
+
+/* ===== TOPタスクバーのロゴ＝更新ボタン（スマホ・タブレットのみ） ===== */
+@media (max-width: 1024px) {
+  .taskbar-logo { cursor: pointer; }
+}
