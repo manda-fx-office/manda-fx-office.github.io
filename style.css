@@ -317,3 +317,15 @@ a { color: var(--text); }
 .info-date-btn:disabled { opacity: 0.35; cursor: default; }
 .info-date-label { font-size: 0.95rem; font-weight: 700; }
 #viewStrength .strength-block { margin-top: 0; border-top: none; padding-top: 0; }
+
+/* ===== Trade check窓（Information窓の真下・v2.73で追加予定） ===== */
+.tc-card { border: 1.5px solid var(--panel-border); border-radius: 16px; padding: 20px; background: #0a0c0f; box-sizing: border-box; }
+.tc-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
+.tc-pair { font-size: 1.25rem; font-weight: 700; letter-spacing: 0.08em; color: var(--text); }
+.tc-count { color: var(--text-sub); font-size: 0.95rem; white-space: nowrap; }
+.tc-imgwrap img { width: 100%; height: auto; display: block; border-radius: 8px; }
+.tc-missing { color: var(--text-sub); text-align: center; padding: 48px 0; margin: 0; }
+.tc-updated { color: var(--text-sub); font-size: 0.85rem; margin: 10px 0 0; text-align: right; }
+.tc-nav { display: flex; gap: 10px; margin-top: 12px; }
+.tc-btn { flex: 1; min-height: 52px; padding: 12px 0; border-radius: 12px; border: 1.5px solid #6b7280; background: linear-gradient(180deg, var(--card-top), var(--card-bottom)); color: var(--text); font-size: 1.05rem; font-weight: 700; cursor: pointer; }
+.tc-note { font-size: 0.8rem; color: var(--text-sub); margin-top: 10px; text-align: left; }
