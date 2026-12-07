@@ -18,7 +18,7 @@
 <meta name="twitter:title" content="TRANSITION SYSTEM | Manda FX Office">
 <meta name="twitter:description" content="TRANSITION SYSTEMは、FXへの興味・学習・知識の整理・交流・育成を目的としたコミュニティサイトです。">
 <meta name="twitter:image" content="https://manda-fx-office.github.io/images/ogp.jpg">
-<link rel="stylesheet" href="style.css?v=215">
+<link rel="stylesheet" href="style.css?v=216">
 </head>
 <body>
 
@@ -102,6 +102,27 @@
     </div>
   </section>
 
+  <!-- Trade check（Information窓の真下：10ペアの提案画像をロータリー表示） -->
+  <section class="panel tradecheck-window" aria-label="Trade check">
+    <h2>Trade check</h2>
+    <div class="tc-card">
+      <div class="tc-head">
+        <span class="tc-pair" id="tcPair">USDJPY</span>
+        <span class="tc-count" id="tcCount">1 / 10</span>
+      </div>
+      <div class="tc-imgwrap">
+        <img id="tcImg" src="images/tradecheck/USDJPY.jpg" alt="USDJPYの30分足チャートと提案">
+        <p class="tc-missing" id="tcMissing" hidden>このペアの画像は準備中です</p>
+      </div>
+      <p class="tc-updated">更新：<span id="tcUpdated">―</span></p>
+      <div class="tc-nav">
+        <button class="tc-btn" id="tcPrev" type="button">‹ 戻る</button>
+        <button class="tc-btn" id="tcNext" type="button">次へ ›</button>
+      </div>
+      <p class="tc-note">※無料の公開レートから自動計算した参考表示です。証券会社の画面とは数値が異なる場合があります。投資助言ではありません。</p>
+    </div>
+  </section>
+
   <!-- Muse 使い方ガイド -->
   <section class="panel" id="muse-guide" aria-label="Museの使い方" style="scroll-margin-top:120px">
     <h2>Muse（ミューズ）とは</h2>
@@ -167,6 +188,39 @@
   }
   frame.addEventListener('load',apply);
   if(frame.contentDocument&&frame.contentDocument.readyState==='complete')apply();
+})();
+</script>
+<script id="tradecheck-rotary">
+(function(){
+  var img=document.getElementById('tcImg');
+  if(!img)return;
+  var pairs=["USDJPY","EURUSD","GBPUSD","AUDUSD","EURJPY","GBPJPY","AUDJPY","EURGBP","EURAUD","GBPAUD"];
+  var pairEl=document.getElementById('tcPair'),
+      countEl=document.getElementById('tcCount'),
+      updEl=document.getElementById('tcUpdated'),
+      missEl=document.getElementById('tcMissing'),
+      idx=0;
+  function show(i){
+    idx=((i%pairs.length)+pairs.length)%pairs.length;
+    var p=pairs[idx];
+    pairEl.textContent=p;
+    countEl.textContent=(idx+1)+" / "+pairs.length;
+    missEl.hidden=true;
+    img.hidden=false;
+    img.alt=p+"の30分足チャートと提案";
+    img.src="images/tradecheck/"+p+".jpg?t="+Date.now();
+  }
+  img.addEventListener('error',function(){
+    img.hidden=true;
+    missEl.hidden=false;
+  });
+  document.getElementById('tcPrev').addEventListener('click',function(){show(idx-1)});
+  document.getElementById('tcNext').addEventListener('click',function(){show(idx+1)});
+  fetch("images/tradecheck/tradecheck.json?t="+Date.now())
+    .then(function(r){return r.json()})
+    .then(function(d){if(d&&d.updated)updEl.textContent=d.updated})
+    .catch(function(){});
+  show(0);
 })();
 </script>
 <script>
