@@ -23,9 +23,11 @@ td.rate{font-weight:bold;font-size:18px}
 .note{color:#a9bacb;font-size:14px;line-height:1.8;margin-top:24px}
 .loading{text-align:center;color:#a9bacb;padding:24px 0}
 @media (max-width:720px){
-  table{font-size:14px}
-  th,td{padding:10px 8px}
-  td.rate{font-size:16px}
+  .wrap{padding:16px 8px 40px}
+  table{font-size:13px;white-space:normal}
+  th,td{padding:8px 3px}
+  td.rate{font-size:14px}
+  h2{font-size:18px}
 }
 </style>
 </head>
@@ -72,8 +74,19 @@ function fmtPeriod(a,b){
   var pa=a.split('-'),pb=b.split('-');
   var start=pa[0]+'/'+Number(pa[1])+'/'+Number(pa[2]);
   var end=(pa[0]===pb[0])?Number(pb[1])+'/'+Number(pb[2]):pb[0]+'/'+Number(pb[1])+'/'+Number(pb[2]);
-  return start+'〜'+end;
+  return start+'〜<wbr>'+end;
 }
+function fitTop(){
+  var bar=document.getElementById('ts-unified-taskbar');
+  if(bar){
+    var h=bar.getBoundingClientRect().height;
+    if(h>0)document.body.style.setProperty('padding-top',(h+12)+'px','important');
+  }
+}
+window.addEventListener('load',fitTop);
+window.addEventListener('resize',fitTop);
+setTimeout(fitTop,500);
+setTimeout(fitTop,1500);
 fetch('/ea_records.json?t='+Date.now())
 .then(function(r){if(!r.ok)throw new Error(r.status);return r.json();})
 .then(function(d){
@@ -90,7 +103,7 @@ fetch('/ea_records.json?t='+Date.now())
   var wh='';
   d.weeks.forEach(function(w){
     wh+='<tr><td>'+w.label+(w.note?'<br><small>（'+w.note+'）</small>':'')+'</td>'
-      +'<td>'+w.period+'</td>'
+      +'<td>'+w.period.replace(/^\d{4}\//,'').replace('〜','〜<wbr>')+'</td>'
       +'<td>'+fmtRate(w.rates.A)+'</td>'
       +'<td>'+fmtRate(w.rates.B)+'</td>'
       +'<td>'+fmtRate(w.rates.C)+'</td>'
