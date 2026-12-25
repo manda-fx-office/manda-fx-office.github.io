@@ -48,8 +48,8 @@ td.rate{font-weight:bold;font-size:18px}
 <h2>週ごとの損益率</h2>
 <div class="tablebox">
 <table>
-<thead><tr><th>週</th><th>期間</th><th>A</th><th>B</th><th>C</th><th>D</th><th>E</th></tr></thead>
-<tbody id="ea-weeks"><tr><td colspan="7" class="loading">読み込み中です</td></tr></tbody>
+<thead><tr><th>週</th><th>期間</th><th>A</th><th>B</th><th>C</th><th>D</th><th>E</th><th>F</th><th>G</th></tr></thead>
+<tbody id="ea-weeks"><tr><td colspan="9" class="loading">読み込み中です</td></tr></tbody>
 </table>
 </div>
 
@@ -108,13 +108,15 @@ fetch('/ea_records.json?t='+Date.now())
       +'<td>'+fmtRate(w.rates.B)+'</td>'
       +'<td>'+fmtRate(w.rates.C)+'</td>'
       +'<td>'+fmtRate(w.rates.D)+'</td>'
-      +'<td>'+fmtRate(w.rates.E)+'</td></tr>';
+      +'<td>'+fmtRate(w.rates.E)+'</td>'
+      +'<td>'+fmtRate(w.rates.F)+'</td>'
+      +'<td>'+fmtRate(w.rates.G)+'</td></tr>';
   });
   document.getElementById('ea-weeks').innerHTML=wh;
 })
 .catch(function(){
   document.getElementById('ea-sides').innerHTML='<tr><td colspan="5" class="loading">記録を読み込めませんでした。時間をおいて再度お試しください。</td></tr>';
-  document.getElementById('ea-weeks').innerHTML='<tr><td colspan="7" class="loading">−</td></tr>';
+  document.getElementById('ea-weeks').innerHTML='<tr><td colspan="9" class="loading">−</td></tr>';
 });
 })();
 </script>
