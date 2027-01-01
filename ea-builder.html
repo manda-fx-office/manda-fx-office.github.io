@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EA作成ツール（試作） | TRANSITION SYSTEM</title>
+<meta name="description" content="質問に答えるだけでMT4用EA（.mq4）を生成する試作ツールです。">
+<link rel="stylesheet" href="style.css?v=217">
+<style>
+  .builder{max-width:860px;margin:0 auto;padding:96px 16px 60px}
+  .builder h1{text-align:center;font-size:clamp(1.4rem,4vw,2rem);margin:0 0 6px}
+  .builder .lead{text-align:center;color:var(--text-sub);margin:0 0 8px}
+  .trial{display:inline-block;border:1px solid var(--accent-orange);color:var(--accent-orange);
+    border-radius:999px;padding:2px 14px;font-size:.85rem}
+  .card{background:var(--panel);border:1.5px solid var(--panel-border);border-radius:20px;
+    padding:24px 22px;margin-top:22px}
+  .card h2{margin:0 0 14px;font-size:1.15rem;border-bottom:1px solid var(--panel-border);padding-bottom:8px}
+  .q{margin:16px 0}
+  .q>label,.q>.qlabel{display:block;font-weight:bold;margin-bottom:6px}
+  .q .hint{color:var(--text-sub);font-size:.88rem;font-weight:normal}
+  .opts{display:flex;flex-wrap:wrap;gap:8px}
+  .opts label{border:1.5px solid #6b7280;border-radius:10px;padding:8px 14px;cursor:pointer;
+    background:linear-gradient(180deg,var(--card-top),var(--card-bottom))}
+  .opts input{accent-color:var(--accent-orange)}
+  select,input[type=text],input[type=number]{background:#0a0c0f;color:var(--text);
+    border:1.5px solid #6b7280;border-radius:8px;padding:8px 10px;font-size:1rem;max-width:100%}
+  input[type=number]{width:110px}
+  .sub{display:none;margin:10px 0 0 6px;padding:14px;border:1px dashed var(--panel-border);border-radius:12px}
+  .sub.on{display:block}
+  .sub .row{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin:8px 0}
+  .member{color:var(--text-sub);border:1px dashed var(--panel-border);border-radius:12px;
+    padding:12px 16px;margin-top:16px;font-size:.95rem}
+  .member b{color:var(--accent-orange)}
+  .btn{display:inline-block;border:1.5px solid #d1d5db;border-radius:10px;cursor:pointer;
+    background:linear-gradient(180deg,var(--card-top),var(--card-bottom));color:var(--text);
+    padding:12px 26px;font-size:1.05rem;font-weight:bold;margin:6px 6px 0 0}
+  .btn:hover{border-color:#fff}
+  .btn.primary{border-color:var(--accent-orange);color:var(--accent-orange)}
+  .err{color:#ff7b72;white-space:pre-line;margin-top:10px}
+  .warn{color:#ffd83d}
+  #summary{background:#0a0c0f;border:1.5px solid var(--panel-border);border-radius:12px;
+    padding:16px;white-space:pre-line}
+  #codeOut{width:100%;height:320px;background:#0a0c0f;color:#c7ccd4;border:1.5px solid var(--panel-border);
+    border-radius:12px;padding:12px;font-family:Consolas,monospace;font-size:.82rem}
+  .steps li{margin:6px 0}
+  .disclaimer{color:var(--text-sub);font-size:.92rem}
+  .hidden{display:none}
+</style>
+</head>
+<body>
+<header class="taskbar">
+  <div class="taskbar-inner">
+    <a class="taskbar-logo" href="index.html">
+      <img src="images/logo.png" alt="TRANSITION SYSTEM by Manda FX Office">
+    </a>
+  </div>
+</header>
+
+<main class="builder">
+  <h1>アンケート方式 EA作成ツール</h1>
+  <p class="lead">質問に答えるだけで、MT4用EA（.mq4ファイル）を作れます。<br>
+  生成はこのブラウザの中で完結し、回答が外部に送られることはありません。</p>
+
+  <form id="builderForm" novalidate>
+  <!-- 基本 -->
+  <section class="card">
+    <h2>1. 基本</h2>
+    <div class="q">
+      <label for="eaName">EAの名前 <span class="hint">（ファイル名になります。英数字と _ - のみ）</span></label>
+      <input type="text" id="eaName" value="MyEA" maxlength="40">
+    </div>
+    <div class="q">
+      <label for="pair">通貨ペア</label>
+      <select id="pair">
+        <option value="ALL">ALL（10ペア）</option>
+        <option>USDJPY</option><option>EURUSD</option><option>GBPUSD</option><option>AUDUSD</option>
+        <option>EURJPY</option><option>GBPJPY</option><option>AUDJPY</option><option>EURGBP</option>
+        <option>EURAUD</option><option>GBPAUD</option>
+      </select>
+      <p class="hint">ALLは、付けたチャートのペアで動きます（1チャート1ペア。10ペアのチャートに付けられます）。</p>
+    </div>
+    <div class="q">
+      <span class="qlabel">時間足</span>
+      <div class="opts" id="tfOpts">
+        <label><input type="radio" name="tf" value="1"> M1（1分）</label>
+        <label><input type="radio" name="tf" value="5" checked> M5（5分）おすすめ</label>
+        <label><input type="radio" name="tf" value="15"> M15（15分）</label>
+        <label><input type="radio" name="tf" value="30"> M30（30分）</label>
+        <label><input type="radio" name="tf" value="60"> H1（1時間）</label>
+      </div>
+    </div>
+    <div class="q">
+      <span class="qlabel">売買方向</span>
+      <div class="opts">
+        <label><input type="radio" name="dir" value="0" checked> 買い・売り両方 おすすめ</label>
+        <label><input type="radio" name="dir" value="1"> 買いのみ</label>
+        <label><input type="radio" name="dir" value="2"> 売りのみ</label>
+      </div>
+    </div>
+    <div class="q">
+      <span class="qlabel">取引時間帯 <span class="hint">（日本時間）</span></span>
+      <div class="opts">
+        <label><input type="radio" name="hours" value="8-20" checked> 8〜20時 おすすめ</label>
+        <label><input type="radio" name="hours" value="8-16"> 東京のみ 8〜16時</label>
+        <label><input type="radio" name="hours" value="16-24"> ロンドン 16〜24時</label>
+        <label><input type="radio" name="hours" value="0-24"> 24時間</label>
+      </div>
+      <p class="hint">※安全装置として、日本時間2〜8時は新規入口なし・3時に保有決済が標準で付きます（EAの設定で変更可）。</p>
+    </div>
+  </section>
+
+  <!-- エントリー条件 -->
+  <section class="card">
+    <h2>2. エントリー条件（1つ選ぶ）</h2>
+    <div class="q">
+      <div class="opts" id="condOpts">
+        <label><input type="radio" name="cond" value="MA" checked> A. 移動平均クロス おすすめ</label>
+        <label><input type="radio" name="cond" value="RSI"> B. RSI逆張り</label>
+        <label><input type="radio" name="cond" value="MACD"> C. MACDクロス</label>
+        <label><input type="radio" name="cond" value="BB"> D. ボリンジャーバンド逆張り</label>
+      </div>
+
+      <div class="sub on" id="sub-MA">
+        <p class="hint">短期の移動平均が長期を上抜けたら買い、下抜けたら売り。</p>
+        <div class="row">
+          <label>短期期間 <input type="number" id="maFast" value="6" min="1" max="200"></label>
+          <label>長期期間 <input type="number" id="maSlow" value="18" min="2" max="400"></label>
+          <label>種別
+            <select id="maType"><option value="MODE_EMA" selected>EMA</option><option value="MODE_SMA">SMA</option></select>
+          </label>
+        </div>
+      </div>
+      <div class="sub" id="sub-RSI">
+        <p class="hint">RSIが下がり過ぎから戻ったら買い、上がり過ぎから戻ったら売り。</p>
+        <div class="row">
+          <label>期間 <input type="number" id="rsiPeriod" value="14" min="2" max="100"></label>
+          <label>買い水準（以下から戻る） <input type="number" id="rsiBuy" value="30" min="5" max="50"></label>
+          <label>売り水準（以上から戻る） <input type="number" id="rsiSell" value="70" min="50" max="95"></label>
+        </div>
+      </div>
+      <div class="sub" id="sub-MACD">
+        <p class="hint">ノーマルMACDのシグナル線クロスで入ります。</p>
+        <div class="row">
+          <label>短期EMA <input type="number" id="macdFast" value="12" min="2" max="100"></label>
+          <label>長期EMA <input type="number" id="macdSlow" value="26" min="3" max="200"></label>
+          <label>シグナル <input type="number" id="macdSignal" value="9" min="2" max="100"></label>
+        </div>
+      </div>
+      <div class="sub" id="sub-BB">
+        <p class="hint">バンドの外に出た価格が内側へ戻ったら、逆方向に入ります。</p>
+        <div class="row">
+          <label>期間 <input type="number" id="bbPeriod" value="20" min="5" max="200"></label>
+          <label>偏差 <input type="number" id="bbDev" value="2.0" min="0.5" max="4" step="0.1"></label>
+        </div>
+      </div>
+
+      <div class="member"><b>有料会員版で追加予定：</b>4MACD連携／5通貨強弱連携／ジグザグ連動／伝助のインジケーターは、無料版には含まれません。</div>
+    </div>
+  </section>
+
+  <!-- 出口・リスク -->
+  <section class="card">
+    <h2>3. 出口・リスク</h2>
+    <div class="q">
+      <label for="slPips">損切り（固定pips）</label>
+      <input type="number" id="slPips" value="10" min="3" max="100" step="0.5"> pips
+    </div>
+    <div class="q">
+      <label for="tpRatio">利確（損切りの倍率）</label>
+      <input type="number" id="tpRatio" value="1.6" min="0.5" max="5" step="0.1"> 倍
+    </div>
+    <div class="q">
+      <span class="qlabel">1回のリスク <span class="hint">（残高に対する割合。上限2%）</span></span>
+      <div class="opts">
+        <label><input type="radio" name="risk" value="0.5"> 0.5%</label>
+        <label><input type="radio" name="risk" value="1" checked> 1% おすすめ</label>
+        <label><input type="radio" name="risk" value="2"> 2%（上限）</label>
+      </div>
+    </div>
+    <div class="q">
+      <span class="qlabel">同時保有数 <span class="hint">（ナンピンはしません）</span></span>
+      <div class="opts">
+        <label><input type="radio" name="maxPos" value="1" checked> 1つ おすすめ</label>
+        <label><input type="radio" name="maxPos" value="2"> 2つ</label>
+        <label><input type="radio" name="maxPos" value="3"> 3つ</label>
+      </div>
+    </div>
+    <div class="q">
+      <span class="qlabel">1日の停止幅 <span class="hint">（その日の損益がこの割合に達したら新規入口を止めます）</span></span>
+      <div class="opts">
+        <label><input type="radio" name="dailyStop" value="3"> ±3%</label>
+        <label><input type="radio" name="dailyStop" value="5" checked> ±5% おすすめ</label>
+        <label><input type="radio" name="dailyStop" value="0"> 停止なし</label>
+      </div>
+      <p class="hint warn hidden" id="dailyWarn">⚠「停止なし」は、1日で大きく負ける可能性があります。おすすめしません。</p>
+    </div>
+    <button type="button" class="btn primary" id="toConfirm">確認画面へ</button>
+    <div class="err" id="formErr"></div>
+  </section>
+  </form>
+
+  <!-- 確認・生成 -->
+  <section class="card hidden" id="confirmCard">
+    <h2>4. 確認</h2>
+    <div id="summary"></div>
+    <button type="button" class="btn primary" id="generateBtn">この内容でEAを作る</button>
+    <div id="genArea" class="hidden">
+      <p>生成できました。ダウンロードするか、コードをコピーして使ってください。</p>
+      <button type="button" class="btn" id="downloadBtn">.mq4をダウンロード</button>
+      <button type="button" class="btn" id="copyBtn">コードをコピー</button>
+      <span id="copyMsg"></span>
+      <p><textarea id="codeOut" readonly></textarea></p>
+      <h3>使い方（3ステップ）</h3>
+      <ol class="steps">
+        <li>MT4の「ファイル」→「データフォルダを開く」→ MQL4 → Experts フォルダに、ダウンロードした .mq4 を入れる。</li>
+        <li>MetaEditorでそのファイルを開き、「コンパイル」ボタンでエラー0を確認する。</li>
+        <li>MT4のナビゲーターから、対象の通貨ペア・時間足のチャートにEAを付け、自動売買をONにする。まずデモ口座でテストしてください。</li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>注意書き・免責</h2>
+    <p class="disclaimer">
+      本ツールは投資助言ではありません。生成されたEAの売買判断は利用者自身の責任です。<br>
+      過去の成績や生成条件が将来の利益を保証するものではありません。FX取引には損失が生じる可能性があります。<br>
+      必ずデモ口座で十分にテストしてから、自己責任でご利用ください。<br>
+      本ツールで生成したEAの再配布・販売は禁止します。
+    </p>
+  </section>
+</main>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const radio = name => document.querySelector('input[name="'+name+'"]:checked').value;
+
+// 条件パーツの表示切替
+document.querySelectorAll('input[name="cond"]').forEach(r=>{
+  r.addEventListener('change',()=>{
+    ['MA','RSI','MACD','BB'].forEach(c=>$('sub-'+c).classList.toggle('on', radio('cond')===c));
+  });
+});
+document.querySelectorAll('input[name="dailyStop"]').forEach(r=>{
+  r.addEventListener('change',()=>$('dailyWarn').classList.toggle('hidden', radio('dailyStop')!=='0'));
+});
+
+function num(id){ return parseFloat($(id).value); }
+function collect(){
+  const hours = radio('hours').split('-').map(Number);
+  return {
+    name: $('eaName').value.trim(),
+    pair: $('pair').value,
+    tf: parseInt(radio('tf'),10),
+    dir: parseInt(radio('dir'),10),
+    startHour: hours[0], endHour: hours[1],
+    cond: radio('cond'),
+    maFast:num('maFast'), maSlow:num('maSlow'), maType:$('maType').value,
+    rsiPeriod:num('rsiPeriod'), rsiBuy:num('rsiBuy'), rsiSell:num('rsiSell'),
+    macdFast:num('macdFast'), macdSlow:num('macdSlow'), macdSignal:num('macdSignal'),
+    bbPeriod:num('bbPeriod'), bbDev:num('bbDev'),
+    slPips:num('slPips'), tpRatio:num('tpRatio'),
+    risk:parseFloat(radio('risk')), maxPos:parseInt(radio('maxPos'),10),
+    dailyStop:parseFloat(radio('dailyStop'))
+  };
+}
+function validate(a){
+  const e=[];
+  if(!/^[A-Za-z0-9_-]{1,40}$/.test(a.name)) e.push('EAの名前は英数字と _ - のみ、40文字以内にしてください。');
+  const range=(v,lo,hi,label)=>{ if(!(v>=lo&&v<=hi)) e.push(label+'は'+lo+'〜'+hi+'の範囲で入力してください。'); };
+  if(a.cond==='MA'){ range(a.maFast,1,200,'短期MA期間'); range(a.maSlow,2,400,'長期MA期間');
+    if(a.maFast>=a.maSlow) e.push('短期MA期間は長期MA期間より小さくしてください。'); }
+  if(a.cond==='RSI'){ range(a.rsiPeriod,2,100,'RSI期間'); range(a.rsiBuy,5,50,'RSI買い水準');
+    range(a.rsiSell,50,95,'RSI売り水準');
+    if(a.rsiBuy>=a.rsiSell) e.push('RSI買い水準は売り水準より小さくしてください。'); }
+  if(a.cond==='MACD'){ range(a.macdFast,2,100,'MACD短期EMA'); range(a.macdSlow,3,200,'MACD長期EMA');
+    range(a.macdSignal,2,100,'MACDシグナル');
+    if(a.macdFast>=a.macdSlow) e.push('MACD短期EMAは長期EMAより小さくしてください。'); }
+  if(a.cond==='BB'){ range(a.bbPeriod,5,200,'BB期間'); range(a.bbDev,0.5,4,'BB偏差'); }
+  range(a.slPips,3,100,'損切りpips'); range(a.tpRatio,0.5,5,'利確倍率');
+  range(a.risk,0.1,2,'リスク%');
+  return e;
+}
+const tfName = tf => ({1:'M1',5:'M5',15:'M15',30:'M30',60:'H1'})[tf];
+function condText(a){
+  if(a.cond==='MA') return (a.maType==='MODE_EMA'?'EMA':'SMA')+a.maFast+'/'+a.maSlow+'クロス';
+  if(a.cond==='RSI') return 'RSI'+a.rsiPeriod+'逆張り（'+a.rsiBuy+'以下から戻り買い／'+a.rsiSell+'以上から戻り売り）';
+  if(a.cond==='MACD') return 'MACD'+a.macdFast+'/'+a.macdSlow+'/'+a.macdSignal+'シグナル線クロス';
+  return 'ボリンジャーバンド'+a.bbPeriod+'・偏差'+a.bbDev+'逆張り';
+}
+function summaryText(a){
+  const dirT = ['買い・売り両方','買いのみ','売りのみ'][a.dir];
+  const pairT = (a.pair==='ALL') ? 'ALL（10ペア）・付けたチャートのペアで動きます' : a.pair;
+  return a.name+'：'+pairT+'・'+tfName(a.tf)+'・'+condText(a)+'で'+dirT+'\n'
+    +'取引時間帯 日本時間'+a.startHour+'〜'+a.endHour+'時（夜間2〜8時停止・3時決済つき）\n'
+    +'損切り'+a.slPips+'pips、利確は損切りの'+a.tpRatio+'倍、1回リスク'+a.risk+'%\n'
+    +'同時保有'+a.maxPos+'つまで・ナンピンなし、1日停止 '+(a.dailyStop>0?'±'+a.dailyStop+'%':'なし')
+    +'、スプレッド上限2.0pips、確定足判定';
+}
+
+// ===== 条件パーツ（MQL4） =====
+function condInputs(a){
+  if(a.cond==='MA') return 'input int    InpMaFast   = '+a.maFast+';\ninput int    InpMaSlow   = '+a.maSlow+';\ninput int    InpMaType   = '+a.maType+'; // MODE_EMA / MODE_SMA';
+  if(a.cond==='RSI') return 'input int    InpRsiPeriod = '+a.rsiPeriod+';\ninput double InpRsiBuy    = '+a.rsiBuy+';\ninput double InpRsiSell   = '+a.rsiSell+';';
+  if(a.cond==='MACD') return 'input int    InpMacdFast   = '+a.macdFast+';\ninput int    InpMacdSlow   = '+a.macdSlow+';\ninput int    InpMacdSignal = '+a.macdSignal+';';
+  return 'input int    InpBbPeriod = '+a.bbPeriod+';\ninput double InpBbDev    = '+a.bbDev+';';
+}
+function condFunc(a){
+  if(a.cond==='MA') return [
+'// 移動平均クロス（確定足）',
+'int EntrySignal()',
+'  {',
+'   double f1=iMA(NULL,0,InpMaFast,0,InpMaType,PRICE_CLOSE,1);',
+'   double f2=iMA(NULL,0,InpMaFast,0,InpMaType,PRICE_CLOSE,2);',
+'   double s1=iMA(NULL,0,InpMaSlow,0,InpMaType,PRICE_CLOSE,1);',
+'   double s2=iMA(NULL,0,InpMaSlow,0,InpMaType,PRICE_CLOSE,2);',
+'   if(f2<=s2 && f1>s1) return 1;',
+'   if(f2>=s2 && f1<s1) return -1;',
+'   return 0;',
+'  }'].join('\n');
+  if(a.cond==='RSI') return [
+'// RSI逆張り（水準から戻った確定足）',
+'int EntrySignal()',
+'  {',
+'   double r1=iRSI(NULL,0,InpRsiPeriod,PRICE_CLOSE,1);',
+'   double r2=iRSI(NULL,0,InpRsiPeriod,PRICE_CLOSE,2);',
+'   if(r2<=InpRsiBuy  && r1>InpRsiBuy)  return 1;',
+'   if(r2>=InpRsiSell && r1<InpRsiSell) return -1;',
+'   return 0;',
+'  }'].join('\n');
+  if(a.cond==='MACD') return [
+'// ノーマルMACD シグナル線クロス（確定足）',
+'int EntrySignal()',
+'  {',
+'   double m1=iMACD(NULL,0,InpMacdFast,InpMacdSlow,InpMacdSignal,PRICE_CLOSE,MODE_MAIN,1);',
+'   double m2=iMACD(NULL,0,InpMacdFast,InpMacdSlow,InpMacdSignal,PRICE_CLOSE,MODE_MAIN,2);',
+'   double s1=iMACD(NULL,0,InpMacdFast,InpMacdSlow,InpMacdSignal,PRICE_CLOSE,MODE_SIGNAL,1);',
+'   double s2=iMACD(NULL,0,InpMacdFast,InpMacdSlow,InpMacdSignal,PRICE_CLOSE,MODE_SIGNAL,2);',
+'   if(m2<=s2 && m1>s1) return 1;',
+'   if(m2>=s2 && m1<s1) return -1;',
+'   return 0;',
+'  }'].join('\n');
+  return [
+'// ボリンジャーバンド逆張り（バンド外から内側へ戻った確定足）',
+'int EntrySignal()',
+'  {',
+'   double up1=iBands(NULL,0,InpBbPeriod,InpBbDev,0,PRICE_CLOSE,MODE_UPPER,1);',
+'   double up2=iBands(NULL,0,InpBbPeriod,InpBbDev,0,PRICE_CLOSE,MODE_UPPER,2);',
+'   double lo1=iBands(NULL,0,InpBbPeriod,InpBbDev,0,PRICE_CLOSE,MODE_LOWER,1);',
+'   double lo2=iBands(NULL,0,InpBbPeriod,InpBbDev,0,PRICE_CLOSE,MODE_LOWER,2);',
+'   if(Close[2]<lo2 && Close[1]>=lo1) return 1;',
+'   if(Close[2]>up2 && Close[1]<=up1) return -1;',
+'   return 0;',
+'  }'].join('\n');
+}
+
+// ===== 共通テンプレート =====
+function generateMql(a){
+  const now=new Date();
+  const dateStr=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0');
+  const magic=20270100+Math.floor(Math.random()*900);
+  return `//+------------------------------------------------------------------+
+//| ${a.name}.mq4
+//| TRANSITION SYSTEM アンケート方式EA作成ツール（試作）で生成
+//| 生成日: ${dateStr}
+//| 内容: ${summaryText(a).replace(/\n/g,'\n//|       ')}
+//|
+//| 【注意書き・免責】
+//| 本EAは投資助言ではありません。売買判断は利用者自身の責任です。
+//| 利益を保証するものではなく、損失が生じる可能性があります。
+//| 必ずデモ口座で十分にテストしてから、自己責任でご利用ください。
+//| 本EAの再配布・販売は禁止します。
+//+------------------------------------------------------------------+
+#property strict
+#property version   "1.00"
+#property description "アンケート方式EA作成ツール生成EA（デモ推奨）"
+
+input string InpPair        = "${a.pair}";   // 対象通貨ペア（ALL=付けたチャートのペアで動く）
+input int    InpTimeframe   = ${a.tf};        // 時間足（分）
+input int    InpDirection   = ${a.dir};        // 0=両方 1=買いのみ 2=売りのみ
+input int    InpStartHourJST= ${a.startHour};       // 取引開始（日本時間）
+input int    InpEndHourJST  = ${a.endHour};       // 取引終了（日本時間、この時刻ちょうどは入らない）
+input int    InpJstOffset   = 7;         // 日本時間=MT4時間+この時間（冬7/夏6）
+${condInputs(a)}
+input double InpSlPips      = ${a.slPips};     // 損切りpips
+input double InpTpRatio     = ${a.tpRatio};     // 利確倍率（損切り比）
+input double InpRiskPercent = ${a.risk};       // 1回リスク%（上限2%で頭打ち）
+input int    InpMaxPositions= ${a.maxPos};        // 同時保有上限（ナンピンなし）
+input double InpDailyStop   = ${a.dailyStop};       // 1日停止%（0=停止なし）
+input double InpMaxSpread   = 2.0;       // スプレッド上限pips
+input bool   InpNightStop   = true;      // 夜間停止（日本時間2〜8時入口なし・3時決済）
+input int    InpMagic       = ${magic};   // マジックナンバー
+
+datetime g_lastBar=0;
+
+double PipSize()
+  {
+   if(Digits==3 || Digits==5) return Point*10.0;
+   return Point;
+  }
+int JstHour()
+  {
+   MqlDateTime t;
+   TimeToStruct(TimeCurrent()+(datetime)(InpJstOffset*3600),t);
+   return t.hour;
+  }
+int OwnPositions()
+  {
+   int n=0;
+   for(int i=OrdersTotal()-1;i>=0;i--)
+     {
+      if(!OrderSelect(i,SELECT_BY_POS,MODE_TRADES)) continue;
+      if(OrderMagicNumber()==InpMagic && OrderSymbol()==Symbol()) n++;
+     }
+   return n;
+  }
+double TodayClosedProfit()
+  {
+   double sum=0.0;
+   datetime dayStart=StringToTime(TimeToString(TimeCurrent(),TIME_DATE));
+   for(int i=OrdersHistoryTotal()-1;i>=0;i--)
+     {
+      if(!OrderSelect(i,SELECT_BY_POS,MODE_HISTORY)) continue;
+      if(OrderMagicNumber()!=InpMagic) continue;
+      if(OrderCloseTime()>=dayStart)
+         sum+=OrderProfit()+OrderSwap()+OrderCommission();
+     }
+   return sum;
+  }
+bool DailyStopped()
+  {
+   if(InpDailyStop<=0.0) return false;
+   double closed=TodayClosedProfit();
+   double floating=0.0;
+   for(int i=OrdersTotal()-1;i>=0;i--)
+     {
+      if(!OrderSelect(i,SELECT_BY_POS,MODE_TRADES)) continue;
+      if(OrderMagicNumber()==InpMagic)
+         floating+=OrderProfit()+OrderSwap()+OrderCommission();
+     }
+   double startBal=AccountBalance()-closed;
+   if(startBal<=0.0) return false;
+   double pct=(closed+floating)/startBal*100.0;
+   return (pct>=InpDailyStop || pct<=-InpDailyStop);
+  }
+void CloseAllOwn()
+  {
+   for(int i=OrdersTotal()-1;i>=0;i--)
+     {
+      if(!OrderSelect(i,SELECT_BY_POS,MODE_TRADES)) continue;
+      if(OrderMagicNumber()!=InpMagic || OrderSymbol()!=Symbol()) continue;
+      RefreshRates();
+      double price=(OrderType()==OP_BUY)?Bid:Ask;
+      if(!OrderClose(OrderTicket(),OrderLots(),price,30,clrNONE))
+         Print("決済エラー: ",GetLastError());
+     }
+  }
+double CalcLot(double slPips)
+  {
+   double riskPct=MathMin(InpRiskPercent,2.0); // リスク上限2%
+   if(riskPct<=0.0 || slPips<=0.0) return 0.0;
+   double tickValue=MarketInfo(Symbol(),MODE_TICKVALUE);
+   double tickSize=MarketInfo(Symbol(),MODE_TICKSIZE);
+   if(tickValue<=0.0 || tickSize<=0.0) return 0.0;
+   double valuePerPip=tickValue*PipSize()/tickSize; // 1ロット・1pipの損益
+   if(valuePerPip<=0.0) return 0.0;
+   double lot=AccountBalance()*riskPct/100.0/(slPips*valuePerPip);
+   double step=MarketInfo(Symbol(),MODE_LOTSTEP);
+   double minLot=MarketInfo(Symbol(),MODE_MINLOT);
+   double maxLot=MarketInfo(Symbol(),MODE_MAXLOT);
+   if(step>0.0) lot=MathFloor(lot/step)*step;
+   if(lot<minLot) return 0.0; // 最小ロットでもリスク超過なら入らない
+   if(lot>maxLot) lot=maxLot;
+   return NormalizeDouble(lot,2);
+  }
+void OpenTrade(int dir)
+  {
+   RefreshRates();
+   double spread=(Ask-Bid)/PipSize();
+   if(spread>InpMaxSpread) return;
+   double lot=CalcLot(InpSlPips);
+   if(lot<=0.0) return;
+   double minDist=MarketInfo(Symbol(),MODE_STOPLEVEL)*Point;
+   double slDist=MathMax(InpSlPips*PipSize(),minDist);
+   double tpDist=MathMax(InpSlPips*InpTpRatio*PipSize(),minDist);
+   int type=(dir>0)?OP_BUY:OP_SELL;
+   double price=(dir>0)?Ask:Bid;
+   double sl=(dir>0)?price-slDist:price+slDist;
+   double tp=(dir>0)?price+tpDist:price-tpDist;
+   if(AccountFreeMarginCheck(Symbol(),type,lot)<=0.0) return;
+   int ticket=OrderSend(Symbol(),type,lot,price,30,
+                        NormalizeDouble(sl,Digits),NormalizeDouble(tp,Digits),
+                        "${a.name}",InpMagic,0,(dir>0)?clrBlue:clrRed);
+   if(ticket<0) Print("発注エラー: ",GetLastError());
+  }
+
+${condFunc(a)}
+
+int OnInit()
+  {
+   if(InpPair!="ALL" && StringFind(Symbol(),InpPair)!=0)
+      Print("注意: チャート銘柄 ",Symbol()," が対象 ",InpPair," と違います。入口は止まります。");
+   if(Period()!=InpTimeframe)
+      Print("注意: 時間足が設定（",InpTimeframe,"分）と違います。入口は止まります。");
+   return INIT_SUCCEEDED;
+  }
+void OnTick()
+  {
+   int jst=JstHour();
+   // 夜間決済（日本時間3時台）
+   if(InpNightStop && jst==3 && OwnPositions()>0) CloseAllOwn();
+
+   Comment("${a.name}（デモ推奨）\\n",
+           "対象: ",(InpPair=="ALL"?Symbol()+"（ALL）":InpPair)," / ",InpTimeframe,"分足\\n",
+           "日本時間: ",jst,"時 / 保有: ",OwnPositions()," / 上限",InpMaxPositions,"\\n",
+           DailyStopped()?"本日は日次停止中":"監視中");
+
+   // 確定足判定：新しい足が始まった時だけ判定する
+   if(Time[0]==g_lastBar) return;
+   g_lastBar=Time[0];
+
+   if(InpPair!="ALL" && StringFind(Symbol(),InpPair)!=0) return; // ALLはチャート銘柄で動く
+   if(Period()!=InpTimeframe) return;
+   if(OwnPositions()>=InpMaxPositions) return;      // 同時保有制限・ナンピンなし
+   if(DailyStopped()) return;                        // 日次停止
+   if(InpNightStop && jst>=2 && jst<8) return;       // 夜間停止
+   if(jst<InpStartHourJST || jst>=InpEndHourJST) return; // 取引時間帯
+
+   int sig=EntrySignal();
+   if(sig>0 && InpDirection!=2) OpenTrade(1);
+   if(sig<0 && InpDirection!=1) OpenTrade(-1);
+  }
+//+------------------------------------------------------------------+
+`;
+}
+
+// ===== 画面遷移 =====
+let current=null, generatedCode='';
+$('toConfirm').addEventListener('click',()=>{
+  const a=collect(), errs=validate(a);
+  $('formErr').textContent=errs.join('\n');
+  if(errs.length) return;
+  current=a;
+  $('summary').textContent=summaryText(a)
+    +'\n\n安全装置：リスク上限2%／日次停止／スプレッド上限2.0pips／同時保有制限・ナンピンなし／確定足判定／夜間停止';
+  $('confirmCard').classList.remove('hidden');
+  $('genArea').classList.add('hidden');
+  $('confirmCard').scrollIntoView({behavior:'smooth'});
+});
+$('generateBtn').addEventListener('click',()=>{
+  if(!current) return;
+  generatedCode=generateMql(current);
+  $('codeOut').value=generatedCode;
+  $('genArea').classList.remove('hidden');
+});
+$('downloadBtn').addEventListener('click',()=>{
+  if(!generatedCode||!current) return;
+  const now=new Date();
+  const fn=current.name+'_'+now.getFullYear()+String(now.getMonth()+1).padStart(2,'0')
+          +String(now.getDate()).padStart(2,'0')+'.mq4';
+  const blob=new Blob([generatedCode],{type:'text/plain;charset=utf-8'});
+  const url=URL.createObjectURL(blob);
+  const link=document.createElement('a');
+  link.href=url; link.download=fn; document.body.appendChild(link); link.click();
+  link.remove(); URL.revokeObjectURL(url);
+});
+$('copyBtn').addEventListener('click',async()=>{
+  if(!generatedCode) return;
+  try{ await navigator.clipboard.writeText(generatedCode); $('copyMsg').textContent='コピーしました'; }
+  catch(e){ $('codeOut').select(); document.execCommand('copy'); $('copyMsg').textContent='コピーしました'; }
+});
+</script>
+</body>
+</html>
