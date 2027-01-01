@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>EA作成ツール（試作） | TRANSITION SYSTEM</title>
+<title>EAチャレンジ｜アンケート方式EA作成ツール | TRANSITION SYSTEM</title>
 <meta name="description" content="質問に答えるだけでMT4用EA（.mq4）を生成する試作ツールです。">
 <link rel="stylesheet" href="style.css?v=217">
 <style>
@@ -360,7 +360,7 @@ function generateMql(a){
   const magic=20270100+Math.floor(Math.random()*900);
   return `//+------------------------------------------------------------------+
 //| ${a.name}.mq4
-//| TRANSITION SYSTEM アンケート方式EA作成ツール（試作）で生成
+//| TRANSITION SYSTEM アンケート方式EAチャレンジ｜アンケート方式EA作成ツールで生成
 //| 生成日: ${dateStr}
 //| 内容: ${summaryText(a).replace(/\n/g,'\n//|       ')}
 //|
