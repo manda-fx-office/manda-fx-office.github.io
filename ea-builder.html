@@ -228,9 +228,40 @@
       本ツールで生成したEAの再配布・販売は禁止します。
     </p>
   </section>
+  <p id="counterLine" class="hidden" style="text-align:center;font-size:12px;opacity:.7;margin:8px 0 24px;">閲覧 <span id="viewCount">-</span>回 ／ 生成 <span id="genCount">-</span>回</p>
 </main>
 <script>
 "use strict";
+
+// ===== 利用カウント（閲覧数・生成回数。個人情報は送らない） =====
+const COUNT_NS='transition-system-ea-builder';
+async function countHit(key){
+  try{
+    const r=await fetch('https://abacus.jasoncameron.dev/hit/'+COUNT_NS+'/'+key);
+    if(!r.ok) return null;
+    const d=await r.json();
+    return (typeof d.value==='number')?d.value:null;
+  }catch(e){ return null; }
+}
+async function countGet(key){
+  try{
+    const r=await fetch('https://abacus.jasoncameron.dev/get/'+COUNT_NS+'/'+key);
+    if(!r.ok) return null;
+    const d=await r.json();
+    return (typeof d.value==='number')?d.value:null;
+  }catch(e){ return null; }
+}
+(async()=>{
+  const v=await countHit('views');
+  let g=await countGet('generates');
+  if(g===null) g=0;
+  if(v!==null){
+    $('viewCount').textContent=v;
+    $('genCount').textContent=g;
+    $('counterLine').classList.remove('hidden');
+  }
+})();
+
 const $ = id => document.getElementById(id);
 const radio = name => document.querySelector('input[name="'+name+'"]:checked').value;
 
@@ -549,6 +580,7 @@ $('toConfirm').addEventListener('click',()=>{
 $('generateBtn').addEventListener('click',()=>{
   if(!current) return;
   generatedCode=generateMql(current);
+  countHit('generates').then(g=>{ if(g!==null){ $('genCount').textContent=g; $('counterLine').classList.remove('hidden'); } });
   $('codeOut').value=generatedCode;
   $('genArea').classList.remove('hidden');
 });
