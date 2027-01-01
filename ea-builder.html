@@ -262,14 +262,13 @@ async function countGet(key){
   }catch(e){ return null; }
 }
 (async()=>{
-  const v=await countHit('views');
+  let v=await countHit('views');
   let g=await countGet('generates');
+  if(v===null) v=0;
   if(g===null) g=0;
-  if(v!==null){
-    $('viewCount').textContent=v;
-    $('genCount').textContent=g;
-    $('counterLine').classList.remove('hidden');
-  }
+  $('viewCount').textContent=v;
+  $('genCount').textContent=g;
+  $('counterLine').classList.remove('hidden');
 })();
 
 const $ = id => document.getElementById(id);
@@ -590,7 +589,7 @@ $('toConfirm').addEventListener('click',()=>{
 $('generateBtn').addEventListener('click',()=>{
   if(!current) return;
   generatedCode=generateMql(current);
-  countHit('generates').then(g=>{ if(g!==null){ $('genCount').textContent=g; $('counterLine').classList.remove('hidden'); } });
+  countHit('generates').then(g=>{ $('genCount').textContent=(g===null?0:g); $('counterLine').classList.remove('hidden'); });
   $('codeOut').value=generatedCode;
   $('genArea').classList.remove('hidden');
 });
